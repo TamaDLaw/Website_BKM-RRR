@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portal karyawan PT. Bumi Karya Membangun.">
+    <title>Login Karyawan | PT. Bumi Karya Membangun</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+    <main class="login-card">
+        <a class="login-home" href="index.html" aria-label="Kembali ke beranda BKM">
+            <img class="login-logo" src="images/logo-bkm.jpg" alt="Logo PT. Bumi Karya Membangun">
+        </a>
+        <p class="login-eyebrow">PORTAL KARYAWAN</p>
+        <h1 class="login-title">Selamat datang</h1>
+        <p class="login-intro">Masuk ke ruang kerja PT. Bumi Karya Membangun.</p>
+        <form class="login-form" action="admin.html">
+            <p class="form-field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" required>
+            </p>
+            <p class="form-field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </p>
+            <button class="button button-primary login-submit" type="submit">Login</button>
+        </form>
+        <a class="login-back" href="index.html">Kembali ke Beranda</a>
+    </main>
+</body>
+</html>

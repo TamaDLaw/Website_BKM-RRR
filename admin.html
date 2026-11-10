@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard admin PT. Bumi Karya Membangun.">
+    <title>Dashboard Admin | PT. Bumi Karya Membangun</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+    <header class="admin-header">
+        <div class="admin-header-inner">
+            <a class="admin-brand" href="index.html" aria-label="PT. Bumi Karya Membangun, Beranda">
+                <img src="images/logo-bkm.jpg" alt="Logo PT. Bumi Karya Membangun" class="admin-logo">
+                <span>Dashboard Admin PT. BKM</span>
+            </a>
+            <a class="button button-logout" href="login.html">Logout</a>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <div class="admin-shell">
+            <div class="admin-page-heading">
+                <div>
+                    <p class="admin-eyebrow">RUANG KENDALI</p>
+                    <h1>Kelola Data</h1>
+                </div>
+                <p class="admin-welcome">Selamat datang, Admin</p>
+            </div>
+
+            <div class="admin-panels">
+                <section class="admin-panel" aria-labelledby="products-heading">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">KATALOG</p>
+                            <h2 id="products-heading">Kelola Produk</h2>
+                        </div>
+                        <button class="button button-primary" type="button">+ Tambah Data</button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Kategori</th>
+                                    <th scope="col">Merek / Produk</th>
+                                    <th scope="col">Gambar</th>
+                                    <th scope="col">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Semen</td>
+                                    <td>SCG</td>
+                                    <td>semen-scg.png</td>
+                                    <td class="admin-actions">
+                                        <button class="button button-small" type="button">Edit</button>
+                                        <button class="button button-small button-danger" type="button">Hapus</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Beton Instan &amp; Segar</td>
+                                    <td>Jayamix By SCG</td>
+                                    <td>beton-jayamix.png</td>
+                                    <td class="admin-actions">
+                                        <button class="button button-small" type="button">Edit</button>
+                                        <button class="button button-small button-danger" type="button">Hapus</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="admin-panel" aria-labelledby="sales-heading">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-eyebrow">TIM LAPANGAN</p>
+                            <h2 id="sales-heading">Kelola Kontak Sales</h2>
+                        </div>
+                        <button class="button button-primary" type="button">+ Tambah Data</button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Wilayah</th>
+                                    <th scope="col">Nama Sales</th>
+                                    <th scope="col">WhatsApp</th>
+                                    <th scope="col">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Jabodetabek</td>
+                                    <td>Priyono</td>
+                                    <td>6281296399572</td>
+                                    <td class="admin-actions">
+                                        <button class="button button-small" type="button">Edit</button>
+                                        <button class="button button-small button-danger" type="button">Hapus</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Banten</td>
+                                    <td>Wahyudin</td>
+                                    <td>6281292252184</td>
+                                    <td class="admin-actions">
+                                        <button class="button button-small" type="button">Edit</button>
+                                        <button class="button button-small button-danger" type="button">Hapus</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
