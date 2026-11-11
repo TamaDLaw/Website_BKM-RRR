@@ -5,6 +5,15 @@ if (empty($_SESSION['admin_id'])) {
     header('Location: login.html');
     exit;
 }
+
+require_once __DIR__ . '/koneksi.php';
+
+try {
+    $result = mysqli_query($conn, 'SELECT * FROM produk');
+} catch (mysqli_sql_exception $exception) {
+    error_log('Product query failed: ' . $exception->getMessage());
+    $result = false;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -24,25 +33,24 @@ if (empty($_SESSION['admin_id'])) {
             </a>
             <a class="button button-logout" href="logout.php">Logout</a>
         </div>
-    </header>
-
-    <main class="admin-main">
-        <div class="admin-shell">
-            <div class="admin-page-heading">
-                <div>
-                    <p class="admin-eyebrow">RUANG KENDALI</p>
-                    <h1>Kelola Data</h1>
-                </div>
-                <p class="admin-welcome">Selamat datang, <?= htmlspecialchars($_SESSION['admin_username'] ?? 'Admin', ENT_QUOTES, 'UTF-8') ?></p>
-            </div>
-
-            <div class="admin-panels">
-                <section class="admin-panel" aria-labelledby="products-heading">
-                    <div class="admin-panel-heading">
-                        <div>
-                            <p class="admin-eyebrow">KATALOG</p>
-                            <h2 id="products-heading">Kelola Produk</h2>
-                        </div>
+                            <tbody>
+                                <?php if ($result): ?>
+                                    <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                                        <tr>
+                                            <td><?= htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($row['nama_produk'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($row['gambar'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td class="admin-actions">
+                                                <button class="button button-small" type="button">Edit</button>
+                                                <button class="button button-small button-danger" type="button">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="4">Data produk tidak dapat dimuat.</td>
+                                    </tr>
+                                <?php endif; ?>
                         <button class="button button-primary" type="button">+ Tambah Data</button>
                     </div>
                     <div class="admin-table-wrap">
