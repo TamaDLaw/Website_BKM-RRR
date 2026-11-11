@@ -9,7 +9,7 @@ INSERT INTO `admin` (`username`, `password`) VALUES
 */
 
 if (!empty($_SESSION['admin_id'])) {
-    header('Location: admin.html');
+    header('Location: admin.php');
     exit;
 }
 
@@ -40,7 +40,7 @@ if (!is_string($username) || !is_string($password) || $username === '' || $passw
             session_regenerate_id(true);
             $_SESSION['admin_id'] = (int) $adminId;
             $_SESSION['admin_username'] = $adminUsername;
-            header('Location: admin.html');
+            header('Location: admin.php');
             exit;
         }
 

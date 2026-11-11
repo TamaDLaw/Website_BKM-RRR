@@ -1,3 +1,11 @@
+<?php
+session_start();
+
+if (empty($_SESSION['admin_id'])) {
+    header('Location: login.html');
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -14,7 +22,7 @@
                 <img src="images/logo-bkm.jpg" alt="Logo PT. Bumi Karya Membangun" class="admin-logo">
                 <span>Dashboard Admin PT. BKM</span>
             </a>
-            <a class="button button-logout" href="login.html">Logout</a>
+            <a class="button button-logout" href="logout.php">Logout</a>
         </div>
     </header>
 
@@ -25,7 +33,7 @@
                     <p class="admin-eyebrow">RUANG KENDALI</p>
                     <h1>Kelola Data</h1>
                 </div>
-                <p class="admin-welcome">Selamat datang, Admin</p>
+                <p class="admin-welcome">Selamat datang, <?= htmlspecialchars($_SESSION['admin_username'] ?? 'Admin', ENT_QUOTES, 'UTF-8') ?></p>
             </div>
 
             <div class="admin-panels">
