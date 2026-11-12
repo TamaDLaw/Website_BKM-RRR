@@ -117,7 +117,7 @@ try {
                                             <td><?= htmlspecialchars($row['nama_sales'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= htmlspecialchars($row['whatsapp'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td class="admin-actions">
-                                                <button class="button button-small" type="button">Edit</button>
+                                                <a class="button button-small" href="edit_kontak_sales.php?id=<?= (int) $row['id'] ?>">Edit</a>
                                                 <a class="button button-small button-danger" href="hapus_kontak_sales.php?id=<?= (int) $row['id'] ?>" onclick="return confirm('Apakah Anda yakin ingin menghapus data kontak sales ini?');">Hapus</a>
                                             </td>
                                         </tr>
