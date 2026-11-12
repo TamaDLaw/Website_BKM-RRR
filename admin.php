@@ -59,7 +59,7 @@ try {
                             <p class="admin-eyebrow">KATALOG</p>
                             <h2 id="products-heading">Kelola Produk</h2>
                         </div>
-                        <button class="button button-primary" type="button">+ Tambah Data</button>
+                        <a class="button button-primary" href="tambah_produk.php">+ Tambah Data</a>
                     </div>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
