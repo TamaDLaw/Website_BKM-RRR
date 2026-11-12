@@ -79,7 +79,7 @@ try {
                                         echo '<td>' . htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') . '</td>';
                                         echo '<td>' . htmlspecialchars($row['nama_produk'], ENT_QUOTES, 'UTF-8') . '</td>';
                                         echo '<td>' . htmlspecialchars($row['gambar'], ENT_QUOTES, 'UTF-8') . '</td>';
-                                        echo '<td class="admin-actions"><button class="button button-small" type="button">Edit</button> <a class="button button-small button-danger" href="hapus_produk.php?id=' . (int) $row['id'] . '" onclick="return confirm(\'Apakah Anda yakin ingin menghapus data produk dan gambarnya ini?\');">Hapus</a></td>';
+                                        echo '<td class="admin-actions"><a class="button button-small" href="edit_produk.php?id=' . (int) $row['id'] . '">Edit</a> <a class="button button-small button-danger" href="hapus_produk.php?id=' . (int) $row['id'] . '" onclick="return confirm(\'Apakah Anda yakin ingin menghapus data produk dan gambarnya ini?\');">Hapus</a></td>';
                                         echo '</tr>';
                                     }
                                 } else {
