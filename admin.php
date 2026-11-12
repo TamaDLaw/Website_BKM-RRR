@@ -97,7 +97,7 @@ try {
                             <p class="admin-eyebrow">TIM LAPANGAN</p>
                             <h2 id="sales-heading">Kelola Kontak Sales</h2>
                         </div>
-                        <button class="button button-primary" type="button">+ Tambah Data</button>
+                        <a class="button button-primary" href="tambah_kontak_sales.php">+ Tambah Data</a>
                     </div>
                     <div class="admin-table-wrap">
                         <table class="admin-table">
