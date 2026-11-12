@@ -14,6 +14,13 @@ try {
     error_log('Product query failed: ' . $exception->getMessage());
     $result = false;
 }
+
+try {
+    $salesResult = mysqli_query($conn, 'SELECT * FROM kontak_sales');
+} catch (mysqli_sql_exception $exception) {
+    error_log('Sales query failed: ' . $exception->getMessage());
+    $salesResult = false;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -103,24 +110,23 @@ try {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>Jabodetabek</td>
-                                    <td>Priyono</td>
-                                    <td>6281296399572</td>
-                                    <td class="admin-actions">
-                                        <button class="button button-small" type="button">Edit</button>
-                                        <button class="button button-small button-danger" type="button">Hapus</button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Banten</td>
-                                    <td>Wahyudin</td>
-                                    <td>6281292252184</td>
-                                    <td class="admin-actions">
-                                        <button class="button button-small" type="button">Edit</button>
-                                        <button class="button button-small button-danger" type="button">Hapus</button>
-                                    </td>
-                                </tr>
+                                <?php if ($salesResult): ?>
+                                    <?php while ($row = mysqli_fetch_assoc($salesResult)): ?>
+                                        <tr>
+                                            <td><?= htmlspecialchars($row['wilayah'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($row['nama_sales'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td><?= htmlspecialchars($row['whatsapp'], ENT_QUOTES, 'UTF-8') ?></td>
+                                            <td class="admin-actions">
+                                                <button class="button button-small" type="button">Edit</button>
+                                                <button class="button button-small button-danger" type="button">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    <?php endwhile; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="4">Data kontak sales tidak dapat dimuat.</td>
+                                    </tr>
+                                <?php endif; ?>
                             </tbody>
                         </table>
                     </div>
