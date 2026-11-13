@@ -1,3 +1,7 @@
+<?php
+include 'koneksi.php';
+$result_sales = mysqli_query($conn, "SELECT * FROM kontak_sales");
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,9 +19,9 @@
         <nav class="site-nav" aria-label="Navigasi utama">
             <a href="index.html">Beranda</a>
             <a href="tentang.html">Tentang</a>
-            <a href="produk.html">Produk</a>
+            <a href="produk.php">Produk</a>
             <a href="lokasi.html">Lokasi</a>
-            <a class="nav-contact" href="kontak.html">Kontak Sales <span aria-hidden="true">↗</span></a>
+            <a class="nav-contact" href="kontak.php">Kontak Sales <span aria-hidden="true">↗</span></a>
         </nav>
     </header>
 
@@ -47,26 +51,14 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>Jabodetabek</td>
-                                    <td>Priyono</td>
-                                    <td><a class="sales-whatsapp" href="https://wa.me/6281296399572" target="_blank" rel="noopener noreferrer">6281296399572</a></td>
-                                </tr>
-                                <tr>
-                                    <td>Banten</td>
-                                    <td>Wahyudin</td>
-                                    <td><a class="sales-whatsapp" href="https://wa.me/6281292252184" target="_blank" rel="noopener noreferrer">6281292252184</a></td>
-                                </tr>
-                                <tr>
-                                    <td>Bandung, Cianjur, Sukabumi</td>
-                                    <td>Ega</td>
-                                    <td><a class="sales-whatsapp" href="https://wa.me/6282219821125" target="_blank" rel="noopener noreferrer">6282219821125</a></td>
-                                </tr>
-                                <tr>
-                                    <td>Cirebon, Indramayu</td>
-                                    <td>Jahid</td>
-                                    <td><a class="sales-whatsapp" href="https://wa.me/6285316305953" target="_blank" rel="noopener noreferrer">6285316305953</a></td>
-                                </tr>
+                                <?php while ($row = mysqli_fetch_assoc($result_sales)): ?>
+                                    <?php $whatsapp = htmlspecialchars($row['whatsapp'], ENT_QUOTES, 'UTF-8'); ?>
+                                    <tr>
+                                        <td><?= htmlspecialchars($row['wilayah'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($row['nama_sales'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><a class="sales-whatsapp" href="https://wa.me/<?= $whatsapp ?>" target="_blank" rel="noopener noreferrer"><?= $whatsapp ?></a></td>
+                                    </tr>
+                                <?php endwhile; ?>
                             </tbody>
                         </table>
                     </div>
