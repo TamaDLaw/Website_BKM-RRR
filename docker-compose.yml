@@ -17,5 +17,14 @@ services:
       - db_data:/var/lib/mysql
       - ./db_bkm.sql:/docker-entrypoint-initdb.d/db_bkm.sql
 
+  monitoring:
+    image: louislam/uptime-kuma:1
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    volumes:
+      - uptime_kuma_data:/app/data
+
 volumes:
   db_data:
+  uptime_kuma_data:
