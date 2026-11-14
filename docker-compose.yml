@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_bkm
+      MYSQL_USER: bkm_user
+      MYSQL_PASSWORD: password123
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db_bkm.sql:/docker-entrypoint-initdb.d/db_bkm.sql
+
+volumes:
+  db_data:
