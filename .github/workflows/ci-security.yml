@@ -100,3 +100,13 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/tamadlaw/website-bkm-rrr:latest
+
+  sast-semgrep:
+    name: SAST Security Scan (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep SAST scan
+        run: docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep scan --config p/php --config p/owasp-top-ten /src
