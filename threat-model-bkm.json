@@ -1,0 +1,612 @@
+{
+  "version": "2.2.0",
+  "summary": {
+    "title": "Website PT. BKM - STRIDE Threat Model",
+    "owner": "PT. Bumi Karya Membangun",
+    "description": "Threat model STRIDE untuk website profil dan katalog PT. BKM berdasarkan DFD dan 13 risiko terkurasi di THREAT_MODEL.md.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "version": "2.2.0",
+        "title": "Arsitektur Website PT. BKM",
+        "thumbnail": "",
+        "diagramType": "STRIDE",
+        "id": 0,
+        "cells": [
+          {
+            "id": "boundary-docker-compose",
+            "shape": "trust-boundary-box",
+            "position": { "x": 230, "y": 50 },
+            "size": { "width": 980, "height": 700 },
+            "attrs": {
+              "body": {
+                "stroke": "#667085",
+                "strokeWidth": 2,
+                "strokeDasharray": "10 5",
+                "fill": "transparent",
+                "fillOpacity": 0
+              },
+              "label": {
+                "text": "Jaringan Internal Docker Compose",
+                "textAnchor": "middle",
+                "textVerticalAnchor": "top",
+                "refX": "50%",
+                "refY": 12
+              }
+            },
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Jaringan Internal Docker Compose",
+              "description": "Jaringan internal yang menghubungkan container web, db, dan monitoring. Port publik web 8080:80; MySQL berkomunikasi di TCP 3306.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "crossingFlows": [],
+              "containedElements": [
+                "process-web",
+                "process-monitoring",
+                "store-database"
+              ]
+            }
+          },
+          {
+            "id": "actor-public",
+            "shape": "actor",
+            "position": { "x": 35, "y": 175 },
+            "size": { "width": 150, "height": 80 },
+            "attrs": {
+              "text": { "text": "Pengunjung Publik" },
+              "body": {
+                "fill": "transparent",
+                "fillOpacity": 0,
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Pengunjung Publik",
+              "description": "Browser eksternal yang mengakses halaman publik melalui HTTP pada port host 8080.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            }
+          },
+          {
+            "id": "actor-admin",
+            "shape": "actor",
+            "position": { "x": 35, "y": 410 },
+            "size": { "width": 150, "height": 80 },
+            "attrs": {
+              "text": { "text": "Administrator" },
+              "body": {
+                "fill": "transparent",
+                "fillOpacity": 0,
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Administrator",
+              "description": "Pengguna admin yang login dan mengelola katalog website.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": true,
+              "threats": []
+            }
+          },
+          {
+            "id": "process-web",
+            "shape": "process",
+            "position": { "x": 390, "y": 145 },
+            "size": { "width": 250, "height": 135 },
+            "attrs": {
+              "text": { "text": "Kontainer Web\nApache + PHP 8.2\nPublik / login.php / admin.php" },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Process",
+              "name": "Kontainer Web (Apache + PHP 8.2)",
+              "description": "Melayani halaman publik, autentikasi dan sesi melalui login.php, serta operasi CRUD admin.php dan endpoint produk.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "web application user",
+              "threats": [
+                {
+                  "id": "cr03-login-bruteforce",
+                  "title": "CR03: Dictionary-based password attack",
+                  "type": "Spoofing",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "Login pada login.php tidak tampak memiliki throttling atau penundaan percobaan. Penyerang dapat mencoba banyak password terhadap akun admin pada tabel admin.",
+                  "mitigation": "Tambahkan rate limiting bertahap berdasarkan akun dan sumber request, pencatatan percobaan gagal, kebijakan password kuat, serta MFA untuk administrator."
+                },
+                {
+                  "id": "app-csrf-product-mutations",
+                  "title": "APP-CSRF-01: Pemalsuan request untuk mutasi produk",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "hapus_produk.php melakukan penghapusan melalui GET dan endpoint mutasi tidak memakai token CSRF. Pemeriksaan sesi tidak mencegah browser admin mengirim request lintas situs.",
+                  "mitigation": "Pindahkan semua mutasi ke POST, verifikasi token CSRF server-side pada tiap form, dan gunakan cookie sesi SameSite."
+                },
+                {
+                  "id": "app-audit-admin-actions",
+                  "title": "APP-AUD-01: Aktivitas autentikasi tidak dapat ditelusuri",
+                  "type": "Repudiation",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "login.php dan logout.php tidak mencatat login berhasil/gagal atau logout; operasi CRUD berhasil juga tidak menghasilkan audit event.",
+                  "mitigation": "Catat login, logout, dan aksi CRUD dengan admin_id, waktu UTC, entitas, hasil, dan correlation ID ke penyimpanan log append-only yang aksesnya dibatasi."
+                },
+                {
+                  "id": "do01-public-request-flooding",
+                  "title": "DO01: Banjir request ke layanan web",
+                  "type": "Denial of service",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "Port 8080 menerima trafik HTTP tanpa rate limit atau batas worker dan resource yang tampak pada konfigurasi Compose; request dapat menghabiskan kapasitas Apache/PHP dan koneksi MySQL.",
+                  "mitigation": "Tambahkan rate limit dan timeout di reverse proxy, batasi worker serta CPU/memori container, dan monitor lonjakan request serta koneksi database."
+                },
+                {
+                  "id": "app-eop-writable-project-mount",
+                  "title": "APP-EOP-01: Kompromi web memperluas akses tulis ke proyek",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "Bind mount ./:/var/www/html memberi container web akses ke seluruh pohon proyek yang dipasang, bukan hanya folder media. Kompromi proses web berpotensi mengubah file aplikasi pada mount tersebut.",
+                  "mitigation": "Jadikan source code read-only, mount images/ sebagai volume writable terpisah, jalankan Apache/PHP sebagai non-root, dan drop capability yang tidak diperlukan."
+                }
+              ]
+            }
+          },
+          {
+            "id": "process-monitoring",
+            "shape": "process",
+            "position": { "x": 850, "y": 170 },
+            "size": { "width": 220, "height": 110 },
+            "attrs": {
+              "text": { "text": "Kontainer Monitoring\nUptime Kuma" },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Process",
+              "name": "Kontainer Monitoring (Uptime Kuma)",
+              "description": "Menyediakan UI monitoring pada port 3001 dan memeriksa endpoint layanan web.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "monitoring service",
+              "threats": []
+            }
+          },
+          {
+            "id": "store-database",
+            "shape": "store",
+            "position": { "x": 500, "y": 505 },
+            "size": { "width": 250, "height": 105 },
+            "attrs": {
+              "text": { "text": "MySQL 8.0\ndb_bkm" },
+              "topLine": { "stroke": "#333333", "strokeWidth": 2 },
+              "bottomLine": { "stroke": "#333333", "strokeWidth": 2 }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Store",
+              "name": "Kontainer Database MySQL 8.0 (db_bkm)",
+              "description": "Database pada container db, TCP 3306. Tabel aktual: admin, produk, kontak_sales. Volume persisten: db_data.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": true,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "de04-missing-audit-trail",
+                  "title": "DE04: Perubahan database sulit diaudit",
+                  "type": "Repudiation",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "Operasi sukses pada tabel produk dan kontak_sales tidak menyimpan aktor atau waktu perubahan, dan tidak ada audit event aplikasi untuk membuktikan siapa yang melakukan perubahan.",
+                  "mitigation": "Simpan audit log terpisah dan append-only yang memuat admin_id, operasi, row ID, waktu, hasil, serta sumber request."
+                },
+                {
+                  "id": "app-disc-static-db-secrets",
+                  "title": "APP-DISC-01: Kredensial database tersimpan statis",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "Password database ditulis langsung pada docker-compose.yml dan koneksi.php; db_bkm.sql juga membawa hash password admin dan data kontak sales.",
+                  "mitigation": "Rotasi kredensial yang sudah ada di repository, pindahkan rahasia ke Docker secrets atau secret manager, minimalkan akses repository dan backup SQL, serta jangan menaruh rahasia di log."
+                },
+                {
+                  "id": "ac01-database-privilege-abuse",
+                  "title": "AC01: Hak akun aplikasi pada database terlalu luas",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "Akun bkm_user digunakan oleh aplikasi untuk operasi runtime dan dapat memperoleh hak penuh pada db_bkm saat dibuat melalui MYSQL_USER; grant aktual perlu diverifikasi.",
+                  "mitigation": "Verifikasi SHOW GRANTS dan batasi akun runtime pada SELECT, INSERT, UPDATE, DELETE yang diperlukan; gunakan akun terpisah untuk migrasi/DDL dan rotasi rahasia."
+                }
+              ]
+            }
+          },
+          {
+            "id": "store-product-media",
+            "shape": "store",
+            "position": { "x": 1300, "y": 175 },
+            "size": { "width": 230, "height": 100 },
+            "attrs": {
+              "text": { "text": "Direktori Media\nimages/" },
+              "topLine": { "stroke": "#333333", "strokeWidth": 2 },
+              "bottomLine": { "stroke": "#333333", "strokeWidth": 2 }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Store",
+              "name": "Direktori Media images/",
+              "description": "Folder host ./images yang berada di bawah document root /var/www/html/images melalui bind mount proyek.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false,
+              "storesInventory": false,
+              "threats": [
+                {
+                  "id": "ac06-malicious-image-upload",
+                  "title": "AC06: File unggahan dapat disalahgunakan",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "tambah_produk.php dan edit_produk.php menerima file ke images/. Validasi JPG/PNG, MIME, ukuran, dan nama acak sudah ada, tetapi file tetap disajikan dari document root dan tidak tampak aturan Apache yang menonaktifkan eksekusi.",
+                  "mitigation": "Dekode dan enkode ulang gambar, nonaktifkan eksekusi skrip pada images/ di konfigurasi Apache, dan bila memungkinkan simpan upload di luar document root dengan hak tulis minimum."
+                },
+                {
+                  "id": "do02-upload-resource-exhaustion",
+                  "title": "DO02: Pemrosesan upload menghabiskan resource",
+                  "type": "Denial of service",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "Batas ukuran tiap gambar 2 MB mengurangi risiko, tetapi upload berulang dan gambar dengan dimensi sangat besar masih dapat memakai disk atau memori pemrosesan; tidak tampak kuota folder atau batas resource container.",
+                  "mitigation": "Batasi dimensi/pixel sebelum decode, terapkan throttling dan kuota penyimpanan, serta tetapkan limit CPU/memori dan kapasitas disk untuk container web."
+                }
+              ]
+            }
+          },
+          {
+            "id": "process-cicd",
+            "shape": "process",
+            "position": { "x": 1300, "y": 460 },
+            "size": { "width": 250, "height": 130 },
+            "attrs": {
+              "text": { "text": "Pipeline CI/CD\nci-security.yml\nBuild / Trivy / GHCR" },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "zIndex": 1,
+            "data": {
+              "type": "tm.Process",
+              "name": "Pipeline CI/CD (.github/workflows/ci-security.yml)",
+              "description": "Menjalankan Gitleaks dan PHP lint; pada push main membangun image, memindai dengan Trivy, lalu push ke GHCR.",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "GitHub Actions workflow token",
+              "threats": [
+                {
+                  "id": "app-eop-cicd-nonblocking-trivy",
+                  "title": "APP-EOP-02: Vulnerable image tetap dipush ke GHCR",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "ci-security.yml menjalankan Trivy untuk CRITICAL dan HIGH, tetapi exit-code: '0' membuat temuan tidak menggagalkan job sebelum image didorong ke GHCR.",
+                  "mitigation": "Setel exit-code Trivy ke '1', buat proses exception yang disetujui dan kedaluwarsa, serta pin base image dan GitHub Actions ke versi/digest yang ditinjau."
+                }
+              ]
+            }
+          },
+          {
+            "id": "flow-public-http",
+            "shape": "flow",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": { "name": "block" },
+                "sourceMarker": { "name": "" },
+                "strokeDasharray": null
+              }
+            },
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": { "label": { "text": "HTTP :8080 / publik" } }
+              }
+            ],
+            "source": { "cell": "actor-public", "port": "" },
+            "target": { "cell": "process-web", "port": "" },
+            "vertices": [
+              { "x": 260, "y": 210 },
+              { "x": 330, "y": 210 }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "HTTP publik :8080",
+              "description": "Pengunjung mengakses Apache pada host port 8080 yang dipetakan ke port 80 container web; tidak ada TLS yang dikonfigurasi di Compose.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false,
+              "trustBoundaryIds": ["boundary-docker-compose"]
+            }
+          },
+          {
+            "id": "flow-admin-http",
+            "shape": "flow",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "line": {
+                "stroke": "#b54708",
+                "strokeWidth": 1.5,
+                "targetMarker": { "name": "block" },
+                "sourceMarker": { "name": "" },
+                "strokeDasharray": null
+              }
+            },
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": { "label": { "text": "HTTP :8080 / admin" } }
+              }
+            ],
+            "source": { "cell": "actor-admin", "port": "" },
+            "target": { "cell": "process-web", "port": "" },
+            "vertices": [
+              { "x": 245, "y": 450 },
+              { "x": 320, "y": 320 }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "HTTP admin :8080",
+              "description": "Kredensial login dan cookie sesi admin melintasi HTTP menuju container web.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP",
+              "threats": [
+                {
+                  "id": "cr01-http-session-sidejacking",
+                  "title": "CR01: Session sidejacking melalui HTTP",
+                  "type": "Spoofing",
+                  "modelType": "STRIDE",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "Cookie sesi dapat disadap pada jalur HTTP port 8080 karena Compose tidak mengonfigurasi TLS; session_regenerate_id(true) tidak mengenkripsi transport.",
+                  "mitigation": "Terminasi HTTPS di reverse proxy, redirect HTTP ke HTTPS, aktifkan HSTS dan atribut cookie Secure/HttpOnly/SameSite, serta tetapkan masa berlaku sesi."
+                },
+                {
+                  "id": "de01-http-interception",
+                  "title": "DE01: Penyadapan kredensial dan respons admin",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "Username, password saat login, cookie sesi, dan data respons admin ditransmisikan melalui HTTP tanpa enkripsi pada port 8080.",
+                  "mitigation": "Wajibkan HTTPS pada seluruh jalur browser, tutup akses langsung yang melewati reverse proxy, dan jangan kirim kredensial atau token melalui HTTP."
+                }
+              ],
+              "isTrustBoundary": false,
+              "trustBoundaryIds": ["boundary-docker-compose"]
+            }
+          },
+          {
+            "id": "flow-internal-sql",
+            "shape": "flow",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": { "name": "block" },
+                "sourceMarker": { "name": "" },
+                "strokeDasharray": "5 3"
+              }
+            },
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": { "label": { "text": "TCP :3306 / MySQL" } }
+              }
+            ],
+            "source": { "cell": "process-web", "port": "" },
+            "target": { "cell": "store-database", "port": "" },
+            "vertices": [
+              { "x": 610, "y": 360 },
+              { "x": 610, "y": 430 }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Koneksi SQL internal TCP :3306",
+              "description": "Aplikasi PHP mengakses MySQL db_bkm melalui nama service db pada jaringan Docker Compose.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "MySQL",
+              "threats": [],
+              "isTrustBoundary": false,
+              "trustBoundaryIds": ["boundary-docker-compose"]
+            }
+          },
+          {
+            "id": "flow-image-upload",
+            "shape": "flow",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "line": {
+                "stroke": "#b54708",
+                "strokeWidth": 1.5,
+                "targetMarker": { "name": "block" },
+                "sourceMarker": { "name": "" },
+                "strokeDasharray": null
+              }
+            },
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": { "label": { "text": "Upload / baca gambar" } }
+              }
+            ],
+            "source": { "cell": "process-web", "port": "" },
+            "target": { "cell": "store-product-media", "port": "" },
+            "vertices": [
+              { "x": 780, "y": 280 },
+              { "x": 1160, "y": 280 }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Akses upload gambar produk",
+              "description": "Endpoint admin menyimpan gambar yang lolos validasi ke ./images melalui bind mount ./:/var/www/html.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Filesystem bind mount",
+              "threats": [],
+              "isTrustBoundary": false,
+              "trustBoundaryIds": []
+            }
+          },
+          {
+            "id": "flow-health-check",
+            "shape": "flow",
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "attrs": {
+              "line": {
+                "stroke": "#027a48",
+                "strokeWidth": 1.5,
+                "targetMarker": { "name": "block" },
+                "sourceMarker": { "name": "" },
+                "strokeDasharray": "2 2"
+              }
+            },
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": { "label": { "text": "Health check HTTP :80" } }
+              }
+            ],
+            "source": { "cell": "process-monitoring", "port": "" },
+            "target": { "cell": "process-web", "port": "" },
+            "vertices": [
+              { "x": 850, "y": 330 },
+              { "x": 750, "y": 330 }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "Health check Uptime Kuma",
+              "description": "Uptime Kuma dapat memeriksa HTTP web:80 pada jaringan Compose; target monitor spesifik tidak didefinisikan dalam docker-compose.yml.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "HTTP",
+              "threats": [],
+              "isTrustBoundary": false,
+              "trustBoundaryIds": ["boundary-docker-compose"]
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "",
+    "threatTop": 13
+  }
+}
